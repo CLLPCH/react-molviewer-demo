@@ -5628,10 +5628,10 @@ react-is@^16.13.1:
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-16.13.1.tgz#789729a4dc36de2999dc156dd6c1d9c18cea56a4"
   integrity sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==
 
-react-molviewer@^1.5.1:
-  version "1.5.1"
-  resolved "https://registry.yarnpkg.com/react-molviewer/-/react-molviewer-1.5.1.tgz#39aa0fbfd1e8849b74c9a81b314c370966061ab1"
-  integrity sha512-yNjI1SH6fecQT7Zcmyh4PvtlkvEfeQ1SJmluIVM3pXv6KLaZlFlmlKoajMBIwYzgw+lvGs1YJQQutwMlbWGb7g==
+react-molviewer@^1.5.2:
+  version "1.5.2"
+  resolved "https://registry.yarnpkg.com/react-molviewer/-/react-molviewer-1.5.2.tgz#ec09eb853f8f18b38d781f21b9a8ed6631913afa"
+  integrity sha512-mb3dQLpMewDSQlRjKqK3Y4wTJs2CoHTIoLsUdK8KOg+AnTfWHbB+1U/7yWer2rdEtUj27REW+9Lwy8Wgmh0uGw==
   dependencies:
     react-async-script-loader "^0.3.0"
     regenerator-runtime "^0.14.1"
