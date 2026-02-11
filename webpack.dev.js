@@ -1,6 +1,7 @@
 const path = require('path');
 const Dotenv = require('dotenv-webpack');
 const TerserPlugin = require('terser-webpack-plugin');
+const axios = require('axios');
 
 module.exports = {
   mode: 'development',
@@ -52,14 +53,48 @@ module.exports = {
     devMiddleware: { publicPath: 'http://localhost:3000/' },
     open: true,
     hot: 'only',
-    proxy: [
-      {
-        context: ['/api/chemotion'],
-        target: 'https://www.chemotion-repository.net',
-        changeOrigin: true,
-        pathRewrite: { '^/api/chemotion': '/api/v1/public' },
-        secure: false,
-      },
-    ],
+    setupMiddlewares: (middlewares, devServer) => {
+      if (!devServer) {
+        throw new Error('webpack-dev-server is not defined');
+      }
+
+      // Custom axios-based proxy middleware
+      devServer.app.get('/api/chemotion/*', async (req, res) => {
+        const targetPath = req.path.replace('/api/chemotion', '/api/v1/public');
+        const targetUrl = `https://www.chemotion-repository.net${targetPath}${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`;
+
+        console.log('[Proxy] Request:', req.method, req.url, '->', targetUrl);
+
+        try {
+          const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            headers: {
+              'Accept': 'application/json',
+              'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
+            },
+            timeout: 120000, // 2 minutes
+            responseType: 'json',
+            // Force IPv4 to avoid connection issues
+            family: 4,
+            // Better connection handling
+            maxRedirects: 5,
+            validateStatus: (status) => status < 500,
+          });
+
+          console.log('[Proxy] Response:', response.status, req.url);
+          res.status(response.status).json(response.data);
+        } catch (error) {
+          console.error('[Proxy] Error:', error.code, error.message);
+          res.status(500).json({
+            error: 'Proxy error',
+            message: error.message,
+            code: error.code
+          });
+        }
+      });
+
+      return middlewares;
+    },
   },
 };

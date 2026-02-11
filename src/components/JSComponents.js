@@ -26,19 +26,27 @@ function JSPubChem() {
 // https://www.chemotion-repository.net/api/v1/public/molecule.json?id=1139
 function JSChemRepo() {
   const [molContent, setMolContent] = useState('');
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const fetchMolContent = async () => {
     try {
       const response = await fetch('/api/chemotion/molecule.json?id=1139');
+
       if (response.ok) {
         const data = await response.json();
         const { molfile } = data.molecule;
         setMolContent(molfile);
+      } else {
+        const errorText = await response.text();
+        console.error('Response error:', response.status, errorText);
+        setError(`HTTP ${response.status}: ${errorText}`);
       }
     } catch (error) {
-      console.log('error=', error);
+      console.error('Fetch error:', error);
+      setError(error.message);
     } finally {
-      console.log('finally');
+      setLoading(false);
     }
   };
 
@@ -46,7 +54,9 @@ function JSChemRepo() {
     fetchMolContent();
   }, []);
 
-  if (molContent === '') return <span>Loading...</span>;
+  if (loading) return <span>Loading...</span>;
+  if (error) return <div style={{ color: 'red', padding: '20px' }}>Error: {error}</div>;
+  if (molContent === '') return <span>No content loaded</span>;
 
   return (
     <div className="full-container">
